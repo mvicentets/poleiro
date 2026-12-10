@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>Poleiro</string>
+    <key>CFBundleDisplayName</key><string>Poleiro</string>
+    <key>CFBundleIdentifier</key><string>app.poleiro.island</string>
+    <key>CFBundleExecutable</key><string>Poleiro</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key><string>app.poleiro.island</string>
+            <key>CFBundleURLSchemes</key><array><string>poleiro</string></array>
+        </dict>
+    </array>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>O Poleiro mostra seus próximos compromissos na ilha.</string>
+    <key>NSCalendarsUsageDescription</key>
+    <string>O Poleiro mostra seus próximos compromissos na ilha.</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>O Poleiro mostra seus lembretes e deixa marcar como feitos.</string>
+    <key>NSRemindersUsageDescription</key>
+    <string>O Poleiro mostra seus lembretes e deixa marcar como feitos.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>O Poleiro usa isso para mostrar e controlar a música que está tocando no Spotify ou no app Música.</string>
+</dict>
+</plist>
