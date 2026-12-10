@@ -45,9 +45,19 @@ final class PlayQueue: ObservableObject {
             .store(in: &bag)
     }
 
-    var needsSpotifySetup: Bool { np.player == .spotify && !spotify.connected }
+    var needsSpotifySetup: Bool { !demoMode && np.player == .spotify && !spotify.connected }
+
+    private var demoMode = false
+
+    func setDemo(name: String, kind: String, upNext: [Item], context: [Item]) {
+        demoMode = true
+        contextName = name; contextKind = kind
+        self.upNext = upNext; self.context = context
+        message = nil; contextNote = nil
+    }
 
     func load() {
+        guard !demoMode else { return }
         message = nil
         switch np.player {
         case .music: loadMusic()
@@ -70,6 +80,7 @@ final class PlayQueue: ObservableObject {
     }
 
     func play(_ item: Item) {
+        guard !demoMode else { return }
         // Item de "A seguir": avança até ele, sem trocar a playlist/álbum que está tocando.
         if item.spotifyURI != nil, let i = upNext.firstIndex(where: { $0.id == item.id }) {
             skip(times: i + 1)

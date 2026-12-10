@@ -6,6 +6,13 @@ Passe o mouse nela e ela abre: música, agenda, notas, arquivos, copiados, atalh
 App nativo (Swift/SwiftUI), leve (~1 MB) e sem conta: tudo fica no seu Mac.
 Inspirado no [PixelPerch](https://github.com/Rover1218/PixelPerch), que faz algo parecido no Windows.
 
+<p align="center">
+  <img src="docs/imagens/pilula.png" width="420" alt="A pílula fechada no topo da tela, com a capa da música, a hora e o equalizador">
+</p>
+<p align="center">
+  <img src="docs/imagens/music.png" width="640" alt="A ilha aberta na aba Música">
+</p>
+
 ## Instalar
 
 1. Baixe o **[Poleiro.zip](../../releases/latest/download/Poleiro.zip)** (página de [versões](../../releases)).
@@ -35,6 +42,26 @@ Precisa do **macOS 14 (Sonoma) ou mais novo**. Funciona em Macs com chip Apple e
 | **Atalhos** | Seus apps favoritos (botão +, ou arraste um app) e botões para Claude, ChatGPT, Gemini, Perplexity, Copilot e DeepSeek. |
 | **Sistema** | Processador, memória, armazenamento e bateria. Clique num cartão para ver **o que está consumindo** (com ✕ para fechar o app) ou o tamanho das suas pastas. |
 
+## Imagens
+
+| | |
+|---|---|
+| ![Playlist e fila do Spotify](docs/imagens/playlist.png) | ![Agenda com Calendário e Lembretes](docs/imagens/agenda.png) |
+| **Música:** playlist e o que vem a seguir | **Agenda:** Calendário e Lembretes da Apple |
+| ![Notas e lembretes](docs/imagens/notes.png) | ![Prateleira de arquivos](docs/imagens/shelf.png) |
+| **Notas:** bloco de notas e lembretes do seu jeito | **Prateleira:** arquivos à mão para arrastar |
+| ![Histórico de copiados](docs/imagens/clipboard.png) | ![Atalhos de apps e IAs](docs/imagens/launcher.png) |
+| **Copiados:** histórico com busca e itens fixos | **Atalhos:** seus apps e as IAs a um clique |
+| ![Atividade do sistema](docs/imagens/system.png) | ![O que está usando o processador](docs/imagens/processos.png) |
+| **Sistema:** processador, memória, disco e bateria | **Detalhe:** o que está consumindo, com ✕ para fechar |
+
+<p align="center">
+  <img src="docs/imagens/aviso.png" width="420" alt="Aviso de lembrete na pílula"><br>
+  <sub>Na hora do lembrete, a pílula avisa com um som.</sub>
+</p>
+
+<sub>Imagens tiradas no modo demonstração (`POLEIRO_DEMO=1`), com músicas, arquivos e compromissos inventados.</sub>
+
 ## Permissões
 
 O macOS pergunta uma vez por cada uma, quando você usa a função:
@@ -52,7 +79,7 @@ Cada pessoa conecta a própria conta uma vez (a ilha mostra estes passos):
 2. Em **Redirect URI** coloque `poleiro://spotify-callback` e marque **Web API**.
 3. Cole o **Client ID** na ilha e clique em **Conectar**.
 
-O login acontece no site do Spotify e a autorização fica no Keychain do Mac. Com **Premium**, tocar uma música
+O login acontece no site do Spotify e a autorização fica num arquivo que só a sua conta do Mac pode ler. Com **Premium**, tocar uma música
 da lista não faz a janela do Spotify aparecer; sem Premium funciona também, com uma piscada rápida do Spotify.
 Playlists criadas pelo próprio Spotify ("This Is…", "Daily Mix", rádios) não podem ser lidas por apps novos;
 nesses casos aparece só a fila.

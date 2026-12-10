@@ -72,12 +72,19 @@ final class SpotifyClient: ObservableObject {
     @Published private(set) var waitingForBrowser = false
     @Published var authError: String?
 
+    /// A autorização fica num arquivo que só a sua conta do Mac pode ler (permissão 600).
+    /// Não usa o Keychain: com o app sem assinatura paga, o macOS pediria a senha das chaves a cada versão.
+    private static var tokenFile: URL { Store.dir.appendingPathComponent("spotify-token.json") }
+
     private var token: Token? {
         didSet {
+            let url = Self.tokenFile
             if let token, let data = try? JSONEncoder().encode(token) {
-                Keychain.set(data, for: "spotify")
+                FileManager.default.createFile(atPath: url.path, contents: data,
+                                               attributes: [.posixPermissions: 0o600])
+                try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
             } else {
-                Keychain.delete("spotify")
+                try? FileManager.default.removeItem(at: url)
             }
             connected = token != nil
         }
@@ -86,8 +93,9 @@ final class SpotifyClient: ObservableObject {
     private var state = ""
 
     init() {
-        clientID = UserDefaults.standard.string(forKey: "spotifyClientID") ?? ""
-        if let data = Keychain.get("spotify"), let t = try? JSONDecoder().decode(Token.self, from: data) {
+        clientID = Demo.on ? "" : (UserDefaults.standard.string(forKey: "spotifyClientID") ?? "")
+        if !Demo.on, let data = try? Data(contentsOf: Self.tokenFile),
+           let t = try? JSONDecoder().decode(Token.self, from: data) {
             token = t
             connected = true
         }

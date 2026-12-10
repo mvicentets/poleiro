@@ -101,11 +101,12 @@ final class IslandPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         isMovable = false
         hidesOnDeactivate = false
         isFloatingPanel = true
+        // Depois de isFloatingPanel (que muda o nível para "flutuante", abaixo da barra de menus).
+        level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         isReleasedWhenClosed = false
         ignoresMouseEvents = true
         acceptsMouseMovedEvents = true

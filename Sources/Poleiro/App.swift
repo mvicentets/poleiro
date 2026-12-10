@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
     private var shelf: Shelf?
     private var spotify: SpotifyClient?
+    private var demoBackdrop: NSWindow?
     private let loginItem = NSMenuItem(title: "Abrir ao iniciar o Mac", action: #selector(toggleLogin), keyEquivalent: "")
 
     /// Recebe poleiro://spotify-callback quando o login do Spotify termina no navegador.
@@ -31,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        if Demo.on { Demo.seed() }
         let nowPlaying = NowPlaying()
         let model = IslandModel(nowPlaying: nowPlaying)
         let shelf = Shelf()
@@ -61,6 +63,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             model.tab = tab
             model.expanded = true
             controller?.pinnedOpen = true
+        }
+        if Demo.on {
+            nowPlaying.applyDemo()
+            queue.applyDemo()
+            agenda.applyDemo()
+            system.applyDemo()
+            demoBackdrop = Demo.backdrop()
+            switch Demo.detail {
+            case "queue": queue.open = true
+            case "cpu": system.detail = .cpu
+            case "memory": system.detail = .memory
+            case "popup":
+                model.show(IslandPopup(kind: .reminder, icon: "bell.fill", text: "Ligar para a mãe"), for: 600)
+            default: break
+            }
         }
         setUpStatusItem()
     }

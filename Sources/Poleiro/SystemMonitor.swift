@@ -55,6 +55,7 @@ final class SystemMonitor: ObservableObject {
     }
 
     private func detailChanged() {
+        guard !demoMode else { return }
         switch detail {
         case .cpu, .memory:
             sampleProcesses()
@@ -92,7 +93,17 @@ final class SystemMonitor: ObservableObject {
         }
     }
 
+    private var demoMode = false
+
+    func setDemo(cpu: Double, memUsed: UInt64, diskFree: Int64, diskTotal: Int64,
+                 battery: Battery?, processes: [ProcGroup]) {
+        demoMode = true
+        self.cpu = cpu; self.memUsed = memUsed; self.diskFree = diskFree; self.diskTotal = diskTotal
+        self.battery = battery; self.processes = processes
+    }
+
     func start() {
+        guard !demoMode else { return }
         guard timer == nil else { return }
         sample()
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in

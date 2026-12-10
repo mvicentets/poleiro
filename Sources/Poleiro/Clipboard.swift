@@ -24,6 +24,7 @@ final class ClipboardHistory: ObservableObject {
 
     init() {
         items = Store.load([ClipItem].self, "clipboard.json") ?? []
+        if Demo.on { return }   // modo demonstração: não lê a área de transferência de verdade
         timer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }

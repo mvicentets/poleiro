@@ -4,7 +4,7 @@ import Foundation
 enum Store {
     static let dir: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Poleiro", isDirectory: true)
+            .appendingPathComponent(Demo.on ? "Poleiro-Demo" : "Poleiro", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }()

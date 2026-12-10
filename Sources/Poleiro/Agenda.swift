@@ -60,7 +60,20 @@ final class Agenda: ObservableObject {
         SystemMonitor.openSettings("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")
     }
 
+    private var demoMode = false
+
+    func setDemo(events: [Event], items: [(String, Date?)]) {
+        demoMode = true
+        calendarAccess = true
+        remindersAccess = true
+        self.events = events
+        self.items = items.enumerated().map { i, it in
+            Item(id: "d\(i)", title: it.0, due: it.1, reminder: EKReminder(eventStore: store))
+        }
+    }
+
     func reload() {
+        guard !demoMode else { return }
         updateAccess()
         let cal = Calendar.current
         if calendarAccess {
@@ -101,6 +114,7 @@ final class Agenda: ObservableObject {
     }
 
     func complete(_ item: Item) {
+        guard !demoMode else { return }
         item.reminder.isCompleted = true
         try? store.save(item.reminder, commit: true)
         items.removeAll { $0.id == item.id }

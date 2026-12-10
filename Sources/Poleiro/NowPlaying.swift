@@ -29,6 +29,16 @@ final class NowPlaying: ObservableObject {
     @Published private(set) var position: Double = 0
 
     var hasTrack: Bool { player != nil && !title.isEmpty }
+    /// Modo demonstração: ignora o player de verdade.
+    var demoMode = Demo.on
+
+    func setDemo(player: Player, title: String, artist: String, album: String,
+                 artwork: NSImage, duration: Double, position: Double) {
+        self.player = player; self.title = title; self.artist = artist; self.album = album
+        self.artwork = artwork; self.duration = duration; self.position = position
+        isPlaying = true
+        artworkKey = "demo"
+    }
 
     private var artworkKey = ""
     private var ticks = 0
@@ -103,7 +113,7 @@ final class NowPlaying: ObservableObject {
     // MARK: Estado
 
     private func handle(_ info: [AnyHashable: Any]?, from p: Player) {
-        guard let info else { return }
+        guard let info, !demoMode else { return }
         let state = info["Player State"] as? String ?? ""
         if state == "Stopped" {
             if player == p { clear() }
@@ -136,6 +146,7 @@ final class NowPlaying: ObservableObject {
     }
 
     private func tick() {
+        if demoMode { return }
         if isPlaying {
             position += 1
             if duration > 0 { position = min(position, duration) }
@@ -146,6 +157,7 @@ final class NowPlaying: ObservableObject {
 
     /// Pergunta diretamente aos apps abertos (nunca abre um app que está fechado).
     func refresh() {
+        guard !demoMode else { return }
         for p in [Player.spotify, .music] where p.isRunning {
             let script = """
             tell application "\(p.appName)"
@@ -227,6 +239,7 @@ final class NowPlaying: ObservableObject {
     }
 
     func run(_ source: String, completion: @escaping @MainActor (NSAppleEventDescriptor?) -> Void) {
+        if demoMode { return }   // modo demonstração: nunca consulta o player de verdade
         scriptQueue.async {
             var error: NSDictionary?
             let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
