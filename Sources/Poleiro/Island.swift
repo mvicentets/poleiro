@@ -48,6 +48,10 @@ final class IslandModel: ObservableObject {
     @Published var dropTargeted = false
     /// Altura da barra de menus da tela principal (a pílula fechada usa a mesma).
     @Published var barHeight: CGFloat = 24
+    /// Largura do notch da câmera (0 em telas sem notch). A pílula fechada se abre para os lados dele.
+    @Published var notchWidth: CGFloat = 0
+    /// Largura de cada lado da pílula ao redor do notch.
+    var notchSide: CGFloat { showsPlaying ? 100 : 72 }
     /// Texto digitado nos campos (o @State do SwiftUI não compila só com as Command Line Tools).
     @Published var reminderInput = ""
     @Published var clipQuery = ""
@@ -73,6 +77,7 @@ final class IslandModel: ObservableObject {
     var size: CGSize {
         if expanded { return CGSize(width: 580, height: 222 + barHeight) }
         if popup != nil { return CGSize(width: 400, height: barHeight + 22) }
+        if notchWidth > 0 { return CGSize(width: notchWidth + notchSide * 2, height: barHeight) }
         if showsPlaying { return CGSize(width: 260, height: barHeight) }
         return CGSize(width: 180, height: barHeight)
     }
@@ -188,9 +193,25 @@ final class IslandController {
         // Altura real da barra de menus; se ela se esconde sozinha, usa a altura padrão.
         let bar = f.maxY - scr.visibleFrame.maxY
         model.barHeight = bar >= 20 && bar <= 50 ? bar : NSStatusBar.system.thickness
+        model.notchWidth = Self.notchWidth(of: scr)
+        if model.notchWidth > 0, scr.safeAreaInsets.top > 0 {
+            model.barHeight = max(model.barHeight, scr.safeAreaInsets.top)
+        }
         let c = Self.canvas
         panel.setFrame(NSRect(x: f.midX - c.width / 2, y: f.maxY - c.height,
                               width: c.width, height: c.height), display: true)
+    }
+
+    /// Largura do notch: o espaço entre as duas áreas livres no topo da tela (Macs com notch).
+    /// POLEIRO_FAKE_NOTCH=<largura> simula um notch para testar em outras telas.
+    static func notchWidth(of scr: NSScreen) -> CGFloat {
+        if let fake = ProcessInfo.processInfo.environment["POLEIRO_FAKE_NOTCH"], let w = Double(fake) {
+            return CGFloat(w)
+        }
+        guard scr.safeAreaInsets.top > 0,
+              let l = scr.auxiliaryTopLeftArea, let r = scr.auxiliaryTopRightArea else { return 0 }
+        let w = scr.frame.width - l.width - r.width
+        return w > 0 && w < 400 ? w : 0
     }
 
     private func islandRect() -> NSRect {

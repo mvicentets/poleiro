@@ -64,7 +64,15 @@ struct IslandRoot: View {
         } else if let p = model.popup {
             PopupView(popup: p).transition(.opacity)
         } else {
-            CollapsedView(nowPlaying: nowPlaying, playing: model.showsPlaying, height: model.barHeight).transition(.opacity)
+            Group {
+                if model.notchWidth > 0 {
+                    NotchCollapsedView(nowPlaying: nowPlaying, playing: model.showsPlaying,
+                                       height: model.barHeight, notch: model.notchWidth, side: model.notchSide)
+                } else {
+                    CollapsedView(nowPlaying: nowPlaying, playing: model.showsPlaying, height: model.barHeight)
+                }
+            }
+            .transition(.opacity)
         }
     }
 
@@ -156,6 +164,49 @@ struct CollapsedView: View {
             .frame(width: art, height: art)
         }
         .padding(.horizontal, inset + 2)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Pílula fechada em Macs com notch: nada no meio (fica atrás da câmera), conteúdo nos dois lados.
+struct NotchCollapsedView: View {
+    @ObservedObject var nowPlaying: NowPlaying
+    let playing: Bool
+    let height: CGFloat
+    let notch: CGFloat
+    let side: CGFloat
+
+    var body: some View {
+        let inset = max(4, round(height * 0.17))
+        let art = height - inset * 2
+        HStack(spacing: 0) {
+            HStack(spacing: 7) {
+                if playing {
+                    ArtworkView(image: nowPlaying.artwork, size: art, radius: max(3, art * 0.22))
+                }
+                Clock(font: .system(size: 12, weight: .semibold))
+                    .lineLimit(1).fixedSize()
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, inset + 4)
+            .frame(width: side)
+            Color.clear.frame(width: notch)
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if playing {
+                    EqualizerBars(height: art * 0.7).frame(width: art, height: art)
+                } else {
+                    TimelineView(.everyMinute) { ctx in
+                        Text(ctx.date, format: .dateTime.weekday(.abbreviated).day())
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.75))
+                            .lineLimit(1).fixedSize()
+                    }
+                }
+            }
+            .padding(.trailing, inset + 6)
+            .frame(width: side)
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
