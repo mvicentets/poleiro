@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/imagens/icone.png" width="128" alt="Ícone do Poleiro: um passarinho pousado numa pílula preta"></p>
+
 # Poleiro
 
 **Uma "Dynamic Island" para o Mac.** Uma pílula com a hora fica no topo da tela, do tamanho da barra de menus.
@@ -98,6 +100,8 @@ Só precisa das Command Line Tools (`xcode-select --install`):
 ./build.sh          # build/Poleiro.app (universal)
 ./build.sh --zip    # também dist/Poleiro.zip
 ```
+
+O ícone é desenhado por código em `icon/make-icon.swift`.
 
 ## Licença
 
