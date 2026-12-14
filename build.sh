@@ -20,7 +20,10 @@ rm -rf "$TMP"
 
 cp Info.plist "$APP/Contents/Info.plist"
 if [ -f AppIcon.icns ]; then cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"; fi
-codesign --force --sign - "$APP" >/dev/null 2>&1
+# Assinatura sem certificado pago, mas com identidade fixa pelo nome do app: assim o macOS
+# lembra as permissões (Automação, Calendário, pastas…) e o início automático entre versões.
+codesign --force --sign - \
+  --requirements '=designated => identifier "app.poleiro.island"' "$APP" >/dev/null
 echo "Pronto: $APP"
 
 if [ "${1:-}" = "--zip" ]; then

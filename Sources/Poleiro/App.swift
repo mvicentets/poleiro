@@ -1,3 +1,4 @@
+import EventKit
 import AppKit
 import ServiceManagement
 import SwiftUI
@@ -25,6 +26,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // POLEIRO_CHECK_PERMS=1: só imprime o estado das permissões (sem pedir nada) e sai.
+        if ProcessInfo.processInfo.environment["POLEIRO_CHECK_PERMS"] != nil {
+            for id in ["com.spotify.client", "com.apple.Music"] {
+                let target = NSAppleEventDescriptor(bundleIdentifier: id)
+                let st = AEDeterminePermissionToAutomateTarget(target.aeDesc, typeWildCard, typeWildCard, false)
+                print(id, st == noErr ? "permitido" : st == -1744 ? "ainda não perguntado" : st == -1743 ? "negado" : "código \(st)")
+            }
+            print("calendário", EKEventStore.authorizationStatus(for: .event).rawValue == 3 ? "permitido" : "não")
+            print("lembretes", EKEventStore.authorizationStatus(for: .reminder).rawValue == 3 ? "permitido" : "não")
+            exit(0)
+        }
         // Só uma cópia por vez.
         if let id = Bundle.main.bundleIdentifier,
            NSRunningApplication.runningApplications(withBundleIdentifier: id).count > 1 {
@@ -79,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             default: break
             }
         }
+        if !Demo.on { LoginItem.setUpOnLaunch() }
         setUpStatusItem()
     }
 
@@ -91,7 +104,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(header)
         menu.addItem(.separator())
         loginItem.target = self
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        loginItem.state = LoginItem.isOn ? .on : .off
         menu.addItem(loginItem)
         let clear = NSMenuItem(title: "Esvaziar a prateleira", action: #selector(clearShelf), keyEquivalent: "")
         clear.target = self
@@ -110,18 +123,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func toggleLogin() {
         do {
-            if SMAppService.mainApp.status == .enabled {
-                try SMAppService.mainApp.unregister()
-            } else {
-                try SMAppService.mainApp.register()
-            }
+            try LoginItem.set(!LoginItem.isOn)
         } catch {
             let alert = NSAlert()
             alert.messageText = "Não deu para mudar a abertura automática"
             alert.informativeText = "Coloque o Poleiro na pasta Aplicativos e tente de novo.\n\n\(error.localizedDescription)"
             alert.runModal()
         }
-        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        loginItem.state = LoginItem.isOn ? .on : .off
     }
 
     @objc private func clearShelf() { shelf?.clear() }
